@@ -1,0 +1,334 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,left=26mm,right=26mm,top=28mm,bottom=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{ink}{HTML}{173858}
+\definecolor{sea}{HTML}{086562}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+  pdftitle={Explicit formulas and spectral measure for Maxwell's flanged circular pipe},
+  pdfauthor={Alexander J. D. Russell}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\Lip}{Lip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cF}{\mathcal{F}}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title[Maxwell's flanged pipe end correction]{Explicit formulas and spectral measure for\\ Maxwell's flanged circular pipe}
+\author[Alexander J. D. Russell]{Alexander J. D. Russell}
+\thanks{ORCID \href{https://orcid.org/0009-0005-1759-4460}{0009-0005-1759-4460}}
+\date{27 December 2026}
+\subjclass[2020]{35J05, 35P05, 45B05, 78A30}
+\keywords{Maxwell end correction, flanged pipe, spectral measure, Fredholm determinant, Bessel functions, Lean 4}
+
+\begin{document}
+\begin{abstract}
+In articles 306--309 of \emph{A Treatise on Electricity and Magnetism} (1873), James Clerk Maxwell enclosed the end correction $n$ of a circular conducting wire opening into a massive half-space electrode between $\pi/4$ and $8/(3\pi)$. For arbitrary resistivity contrast $s=\rho'/\rho>0$, let $n(s)$ be the end correction defined by the harmonic transmission problem across the unit disk mouth $M=\{r<1,z=0\}$ between the semi-infinite wire $W=\{r<1,z<0\}$ and the half-space $E=\{z>0\}$. Answering Question~11 of \emph{Forgotten Open Questions}, we establish two explicit analytic formulas for $n(s)$ (including $n(1)$) and identify its unique Stieltjes representing measure $\mu$ in $n(s)=\pi/4+\int d\mu(t)/(t+s)$: (i) a strictly positive convergent geometric series $n(s)=8/(3\pi)-\sum_{j\ge 0}(s/(1+s))^{j+1}m_j$ with root-free integral formulas for every $m_j$ in terms of $I_\nu,K_\nu$, quantitative finite-truncation bounds, and explicit Bernstein approximations to $\mu$ and its density; and (ii) a closed-form relative Fredholm determinant quotient $\Phi(p)=\cD(A_p+F\otimes h_p)/\cD(A_p)$ on $\R$ giving both $n(s)=8/(3\pi)-\frac{s}{1+s}(m_0+1-\Phi(\beta))$ (with $\beta=\pi^{-1}\arccos(-1/(1+s))$) and a direct non-limiting real-analytic formula for the spectral density $\rho(t)$ on $(1,2)$. We prove that $\mu$ is unique, purely absolutely continuous, and supported on exactly $[1,2]$ with no endpoint atoms or embedded eigenvalues, using incompatible planar dilation identities. The abstract Hilbert-space energy framework, convergent series recovery, Bernstein weak convergence, and Stieltjes uniqueness are formally verified in unmodified stock Lean~4.33.1.
+\end{abstract}
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Write $X\in\R^2$, $r=|X|$, and $D=\{X\in\R^2 : r<1\}$. Let $W=D\times(-\infty,0)$ be the wire, $E=\R^2\times(0,\infty)$ the half-space electrode, and $M=D\times\{0\}$ the circular mouth. For contrast $s>0$ (Maxwell's $\rho'/\rho$, normalized to unit radius $a=1$), consider the harmonic transmission problem: $V$ is harmonic in $W$ and in $E$, continuous across $M$ with finite local Dirichlet energy near the rim $\{r=1,z=0\}$, satisfies $\partial_z V|_{z=0^-}=s^{-1}\partial_z V|_{z=0^+}$ on $M$, zero normal derivative on the cylindrical wall $\{r=1,z<0\}$ and flat flange $\{r>1,z=0\}$, $V\to 0$ at infinity in $E$, and $\partial_z V\to -1$ as $z\to-\infty$ in $W$. Then $V(X,z)=-z+s\,n(s)+o(1)$ as $z\to-\infty$, defining the end correction $n(s)$ of Maxwell \cite{Maxwell}, Rayleigh \cite{Rayleigh}, Daniell \cite{Daniell}, and Zhang--Lau \cite{ZL}.
+
+Set
+\[
+ U = \frac{8}{3\pi}, \qquad c = \frac{\pi}{4}, \qquad \kappa = U - c, \qquad
+ \theta = \frac{s}{1+s}, \qquad P(u) = I_1(u)K_1(u) \quad (u>0),
+\]
+where $J_\nu,I_\nu,K_\nu$ are the standard Bessel and modified Bessel functions. Let $0<a_1<a_2<\cdots$ denote the positive zeros of $J_1$, and define
+\begin{equation}\label{eq:vB}
+ v_i = \frac{4\sqrt{a_i}}{\pi}\int_0^\infty \frac{P(u)}{u^2+a_i^2}\,du, \qquad
+ B_{ij} = \frac{4\sqrt{a_i a_j}}{\pi}\int_0^\infty \frac{u^2 P(u)}{(u^2+a_i^2)(u^2+a_j^2)}\,du.
+\end{equation}
+For $j\ge 0$, set
+\begin{equation}\label{eq:mj}
+ m_j = \sum_{i_0,\ldots,i_j\ge 1} v_{i_0} B_{i_0 i_1}\cdots B_{i_{j-1}i_j} v_{i_j},
+\end{equation}
+with $m_0=\sum_{i\ge 1} v_i^2$. To eliminate all Bessel zeros, define for positive $X,Y$ (with continuous diagonal limits $K(X,X)=Z'(X)$):
+\begin{equation}\label{eq:SZK}
+\begin{gathered}
+ S(X)=\frac{I_2(\sqrt{X})}{2\sqrt{X}\,I_1(\sqrt{X})}, \qquad
+ K(X,Y)=\frac{Z(X)-Z(Y)}{X-Y}, \\
+ Z(X)=\frac{2}{\pi}\int_0^\infty \frac{X\big(S(t^2)-S(X)\big)}{X-t^2}\,dt,
+\end{gathered}
+\end{equation}
+and put $d\alpha(u)=4P(u)\,du/\pi$ and $b(u)=u^{3/2}\sqrt{4P(u)/\pi}$. In logarithmic coordinates $\tau,w\in\R$ with $u=e^\tau$, $\ell=e^w$, define
+\[
+ T(\tau,w) = b(u)b(\ell)K(u^2,\ell^2), \qquad
+ F(\tau) = b(u)\int_0^\infty K(u^2,t^2)\,d\alpha(t),
+\]
+and for any even function $f$ write $[f](\tau,w)=\mathbf{1}_{\tau,w>0}\big(f(\tau-w)-f(\tau+w)\big)$. Set
+\begin{gather*}
+ R = T - [k], \qquad k(a)=\frac{a}{\pi^2\sinh a}, \qquad z(p)=\frac{1}{1+\cos(\pi p)}, \\
+ S_p(a)=\frac{(1+\cos(\pi p))^2}{\pi\sin(\pi p)}\frac{\sinh((1-p)a)}{\sinh a},
+\end{gather*}
+and form the two scalar integral kernels on $\R\times\R$:
+\begin{align*}
+ A_p(\tau,w) &= \frac{R(\tau,w)}{z(p)} + \int_\R R(\tau,x)[S_p](x,w)\,dx, \\
+ h_p(w) &= \frac{F(w)}{z(p)} + \int_\R F(x)[S_p](x,w)\,dx, \qquad
+ (F\otimes h_p)(\tau,w) = F(\tau)h_p(w).
+\end{align*}
+With the classical Fredholm determinant expansion (empty integral equal to $1$)
+\begin{equation}\label{eq:fred}
+ \cD(Q) = \sum_{j=0}^\infty \frac{(-1)^j}{j!} \int_{\R^j} \det\big[Q(\tau_a,\tau_b)\big]_{a,b=1}^j\,d^j\tau, \qquad
+ \Phi(p) = \frac{\cD(A_p + F\otimes h_p)}{\cD(A_p)},
+\end{equation}
+we establish the complete resolution of all three parts of Question~11 of \cite{FOQ1}.
+
+\begin{theorem}\label{thm:main}
+For every $s>0$, the harmonic transmission problem has a unique solution $V$ with the prescribed far-field conditions and finite local rim energy, and its end correction $n(s)$ satisfies:
+\begin{enumerate}
+\item \emph{(Convergent positive series and root-free integrals.)} Every $m_j$ is strictly positive with $m_j\le 2^{-j}m_0$, $\sum_{j=0}^\infty m_j=\kappa$, and
+\begin{equation}\label{eq:series}
+ n(1) = U - \sum_{j=0}^\infty 2^{-j-1} m_j, \qquad
+ n(s) = U - \sum_{j=0}^\infty \theta^{j+1} m_j \quad (0<s<\infty).
+\end{equation}
+Moreover, every $m_j$ admits the Bessel-zero-free integral representation
+\begin{equation}\label{eq:rootfree}
+ m_j = \int_{(0,\infty)^{j+2}} \Big(\prod_{k=1}^j u_k^2\Big)\Big(\prod_{k=0}^j K(u_k^2,u_{k+1}^2)\Big)\prod_{k=0}^{j+1} d\alpha(u_k).
+\end{equation}
+Truncating \eqref{eq:mj} to indices $\le N$ and \eqref{eq:series} at $j=L$ yields an upper bound $n_{N,L}$ with
+\begin{equation}\label{eq:err}
+ 0 \le n_{N,L} - n(s) \le \theta\Big(\kappa - \sum_{j=0}^L m_{j,N}\Big), \qquad
+ n_{N,L} - n(s) \le \frac{\theta}{\pi^2 a_1 J_0(a_1)^2 N} + \theta\kappa(\theta/2)^{L+1}.
+\end{equation}
+\item \emph{(Relative Fredholm determinant formula.)} Both Fredholm series in \eqref{eq:fred} converge absolutely, $\cD(A_p)\ne 0$ at every argument below, and for $\beta=\pi^{-1}\arccos(-1/(1+s))\in(1/2,1)$,
+\begin{equation}\label{eq:fred_n}
+ n(1) = U - \tfrac{1}{2}\big(m_0 + 1 - \Phi(2/3)\big), \qquad
+ n(s) = U - \theta\big(m_0 + 1 - \Phi(\beta)\big).
+\end{equation}
+\item \emph{(Exact spectral measure and real-analytic density.)} There is a unique positive boundedly supported measure $\mu$ on $[1,\infty)$ satisfying
+\begin{equation}\label{eq:stieltjes}
+ n(s) = \frac{\pi}{4} + \int_{[1,2]} \frac{d\mu(t)}{t+s} \qquad (s>0).
+\end{equation}
+Its support is \emph{exactly} $[1,2]$, it is purely absolutely continuous with no atoms, and its strictly positive real-analytic density $\rho(t)$ on $1<t<2$ is given directly without any boundary limit by
+\begin{equation}\label{eq:rho_fred}
+ \rho(t) = \frac{\operatorname{Im}\Phi\big((i/\pi)\operatorname{arcosh}(1/(t-1))\big)}{\pi(1-1/t)}.
+\end{equation}
+Equivalently, setting $p_{dk}=\binom{d}{k}\sum_{l=0}^{d-k}(-1)^l\binom{d-k}{l}2^{k+l}m_{k+l}\ge 0$ and $t_{dk}=2d/(2d-k)$,
+\begin{equation}\label{eq:bernstein}
+ \mu = \mathrm{w}\!\text{-}\!\lim_{d\to\infty} \sum_{k=0}^d t_{dk}^2 p_{dk}\,\delta_{t_{dk}}, \qquad
+ \rho(t) = \lim_{d\to\infty} 2(d+1)\,p_{d,\lfloor 2d(1-1/t)\rfloor} \quad (1<t<2).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Both \eqref{eq:series}--\eqref{eq:rootfree} and \eqref{eq:fred_n} are exact infinite-series or Fredholm-determinant expressions in terms of standard modified Bessel functions and ordinary integrals rather than a single finite quadrature (unlike the unflanged Wiener--Hopf integral of Levine and Schwinger \cite{LS}); on the physical axis $s>0$, \eqref{eq:fred_n} agrees with the Neumann expansion \eqref{eq:series}, while the relative Fredholm determinant plays an essential role in \eqref{eq:rho_fred} by continuing meromorphically across the continuous spectrum $[1,2]$ without taking boundary limits.
+\end{remark}
+
+\section{The wire and electrode energies}\label{sec:energy}
+
+Use $\langle f,g\rangle_D=\pi^{-1}\int_D \bar{f}g$ and normalize flux through $M$ to mean $1$ (total flux $\pi$). The radial Neumann orthonormal basis on $D$ is $e_0=1$ ($a_0=0$) and $e_i(r)=J_0(a_i r)/J_0(a_i)$ ($i\ge 1$), since $(t^2(J_0^2+J_1^2))'=2t J_0^2$; note $e_i(1)=1$. Setting $\Psi(t)=\sqrt{t}J_1(t)$, we have $\Psi''+(1-3/(4t^2))\Psi=0$. Integrating against $\Psi$ between zeros gives gaps exceeding $\pi$, tracking the continuous phase of $\Psi'+i\Psi$ for $t\ge 1$ yields $a_i=\pi i+O(1)$, and monotonicity of $(\Psi')^2+(1-3/(4t^2))\Psi^2$ (derivative $3\Psi^2/(2t^3)\ge 0$) establishes
+\begin{equation}\label{eq:zeros}
+ \pi i + \delta_0 \le a_i \le \pi i + C_0, \qquad \delta_0 = a_1-\pi > 0, \qquad a_i J_0(a_i)^2 \ge h_0^2 := a_1 J_0(a_1)^2.
+\end{equation}
+
+For a finite real sequence $x$, set $q=\alpha+\sum_{i\ge 1}\sqrt{a_i}\,x_i e_i$. The wire potential with $-\partial_z V_W=q$ on $M$ is $-\alpha z + W_x$ up to an additive constant, where $W_x=-\sum_i x_i a_i^{-1/2}e_i(r)e^{a_i z}$ satisfies $\pi^{-1}\int_W|\nabla W_x|^2=\|x\|^2$ by orthogonality.
+
+In the electrode $E$, let
+\[
+ \mathcal{S}_z f(X) = \frac{1}{2\pi}\int_D \frac{f(Y)}{\sqrt{|X-Y|^2+z^2}}\,dY, \qquad H(f,g) = \langle f, \mathcal{S}_0 g\rangle_D.
+\]
+Using the 2D Fourier transform with exponent $-iX\cdot\xi$, extending $f\in L^2(D)$ by zero gives plane multiplier $e^{-z|\xi|}/|\xi|$, so $-\partial_z \mathcal{S}_{0^+}f=f$ in $L^2$ and $\pi^{-1}\int_E|\nabla \mathcal{S}_z f|^2=H(f,f)$. Integrating the overlap area $2\arccos(r/2)-\frac{1}{2}r\sqrt{4-r^2}$ of two unit disks at separation $r\le 2$ against $dr/\pi$ gives $H(1,1)=U=8/(3\pi)$.
+
+For the remaining basis entries, use $|\xi|^{-1}=\frac{2}{\pi}\int_0^\infty(|\xi|^2+u^2)^{-1}\,du$ with Tonelli and polarization. The whole-plane resolvent $(-\Delta+u^2)^{-1}(e_j\mathbf{1}_D)$ inside $D$ equals $(e_j(r)-u K_1(u)I_0(ur))/(u^2+a_j^2)$, matched across $r=1$ to a multiple of $K_0(ur)$ using the Wronskian $I_0 K_1+I_1 K_0=1/u$. Green's identity gives $\langle e_i,I_0(u\cdot)\rangle_D=2u I_1(u)/(u^2+a_i^2)$, so the $u$-integrand is $\delta_{ij}/(u^2+a_j^2)-2u^2 P(u)/((u^2+a_i^2)(u^2+a_j^2))$, yielding
+\begin{equation}\label{eq:quadform}
+ H(q,q) = U\alpha^2 - 2\alpha v^T x + x^T A x, \qquad A = I - B.
+\end{equation}
+
+\subsection*{Bessel product bounds and operator norm of $B$}
+For $u>0$, $P(u)$ is the diagonal Green value at $r=1$ of $-d^2/dr^2+3/(4r^2)+u^2$ on $(0,\infty)$ (regular at $0$), hence the supremum of $|f(1)|^2/\int_0^\infty(|f'|^2+(3/(4r^2)+u^2)|f|^2)\,dr$. Dropping $3/(4r^2)$ bounds $P(u)\le \min(1,1/(2u))$, while restricting to $(1/2,3/2)$ and replacing $3/(4r^2)$ by $3$ yields
+\begin{equation}\label{eq:Pbound}
+ \frac{\tanh(\sqrt{u^2+3}/2)}{2\sqrt{u^2+3}} \le P(u) \le \min\Big(1,\frac{1}{2u}\Big).
+\end{equation}
+Thus $P(u)\asymp (1+u)^{-1}$ and $0\le 1-2uP(u)\le C/(1+u)$, proving convergence of \eqref{eq:vB} and $v_i\asymp a_i^{-3/2}(1+\log a_i)$.
+
+For $0\le p<1$, set $h_i(p)=a_i^{-1/2-p}$. Writing $f(t)=t^{-p}/(u^2+t^2)$, $S=\sum_j f(a_j)$, and $S_0=\pi^{-1}\int_0^\infty f(t)\,dt=u^{-1-p}/(2\cos(\pi p/2))$, monotonicity and \eqref{eq:zeros} give $\pi^{-1}\int_0^{\delta_0}f\le S_0-S\le \pi^{-1}\int_0^{\pi+C_0}f$. Hence $S_0-2uP(u)S\asymp u^{-2}$ for $u\ge 1$, while for $u<1$ the difference lies in $[0,S_0]$. Substituting into $(Bh(p))_i=\frac{2\sqrt{a_i}}{\pi}\int_0^\infty \frac{u}{u^2+a_i^2}2uP(u)S\,du$ and noting that the $u<1$ defect is bounded by $C a_i^{-3/2}/((1-p)\cos(\pi p/2))$ yields, for every $0\le p\le p_*<1$,
+\begin{equation}\label{eq:defect}
+ c_* v_i \le z(p)h_i(p) - \sum_{j=1}^\infty B_{ij} h_j(p) \le C_* v_i,
+\end{equation}
+with $0<c_*\le C_*<\infty$ depending only on $p_*$.
+
+Since $B$ has strictly positive entries and is positive semidefinite by \eqref{eq:vB}, applying weighted AM-GM with weights $h_i(0)$ gives
+\begin{equation}\label{eq:normB}
+ 0 \le \langle x, Bx\rangle \le \sum_{i=1}^\infty |x_i|^2 \frac{(Bh(0))_i}{h_i(0)} < \tfrac{1}{2}\|x\|^2 \qquad (x\ne 0).
+\end{equation}
+Moreover $\ker B=0$: $\langle x,Bx\rangle=0$ forces the meromorphic function $\sum_i \sqrt{a_i}\,x_i/(w+a_i^2)$ to vanish for almost every $w>0$, so all residues $x_i$ vanish. Thus $B$ is a bounded self-adjoint operator on $\ell^2$ with spectrum in $[0,1/2]$ and neither endpoint an eigenvalue.
+
+\section{Construction and uniqueness of the potential}\label{sec:pde}
+
+Fix $s>0$ and set $\beta=\pi^{-1}\arccos(-1/(1+s))\in(1/2,1)$ so that $z(\beta)=\theta^{-1}=1+1/s$. By \eqref{eq:normB},
+\begin{equation}\label{eq:xsol}
+ x = \theta\sum_{j=0}^\infty \theta^j B^j v = (z(\beta)I-B)^{-1}v \in \ell^2
+\end{equation}
+converges with positive entries. Because $(z(p)I-B)^{-1}$ preserves coordinate order for $0<p<1$, \eqref{eq:defect} yields $C_*^{-1}h_i(p)\le [(z(p)I-B)^{-1}v]_i\le c_*^{-1}h_i(p)$; at $p=\beta>1/2$ this gives $\sum_i a_i x_i^2<\infty$, so $q=1+\sum_{i\ge 1}\sqrt{a_i}\,x_i e_i\in L^2(D)$. Define
+\begin{equation}\label{eq:field}
+ n = U - v^T x, \qquad V_W = -z + sn + W_x, \qquad V_E = s\,\mathcal{S}_z q.
+\end{equation}
+Then $V_W$ is harmonic in $W$ with insulating wall and $V_W=-z+sn+o(1)$ as $z\to-\infty$, $V_E$ is harmonic in $E$ with insulating flange and $V_E\to 0$ at infinity, both have finite local $H^1$ energy near the rim, and their mouth traces match because $s(-v+Ax)=-x$. Their upward mouth derivatives are $-q$ and $-sq$ in $L^2(D)$, giving the weak transmission identity
+\begin{equation}\label{eq:weak}
+ s\int_W \nabla V_W\cdot\nabla\psi + \int_E \nabla V_E\cdot\nabla\psi = 0
+\end{equation}
+for every smooth compactly supported $\psi$. On any open patch of $M$, setting $U_+=V_E$ and $U_-(X,z)=V_W(X,-z)$ ($z>0$), odd reflection of $U_+-U_-$ and even reflection of $U_++sU_-$ prove smoothness up to the open mouth and pointwise transmission.
+
+For uniqueness without symmetry assumptions, a logarithmic cutoff vanishing within $\epsilon^2$ of the rim and equal to $1$ beyond $\epsilon$ has gradient energy $O(1/|\log\epsilon|)$, extending \eqref{eq:weak} across the rim for any finite-energy competitor; truncating at $\pm M$ and applying Poincar\'e plus Fatou yields local $H^1$ regularity near the Lipschitz reentrant rim. For a difference $Z$, even reflection across the flange bounds $Z=O(|(X,z)|^{-1})$ in $E$, while expanding in the full disk Neumann basis in $W$ (using $\partial_z Z\to 0$) bounds $\|Z(\cdot,z)\|_{L^2(D)}$ uniformly as $z\to-\infty$. Testing \eqref{eq:weak} with $\eta_R^2 Z$ (cutoff supported in $|(X,z)|<2R$) gives $\int_{|(X,z)|<R}|\nabla Z|^2=O_s(R^{-1})\to 0$, so $Z\equiv 0$.
+
+\section{Maxwell's disk, error bounds, and root-free integrals}\label{sec:disk}
+
+Maxwell's singular mean-one disk density $q_D(r)=(2\sqrt{1-r^2})^{-1}$ satisfies $\mathcal{S}_0 q_D=c=\pi/4$ identically on $D$ (in polar coordinates about any point of $D$, each chord at distance $b$ from the origin integrates to $\pi/2$). Approximating $q_D$ by increasing bounded truncations gives a Cauchy sequence in $H$ and hence in wire coordinates (since $A\ge I/2$), with limiting coefficients $d_i=\sin a_i/(a_i^{3/2}J_0(a_i))$ (using $\int_0^1 J_0(ar)r(1-r^2)^{-1/2}\,dr=\sin a/a$). Testing the constant potential $c$ against the modes and $1$ gives
+\begin{equation}\label{eq:disk}
+ Ad = v, \qquad v^T d = \kappa, \qquad H(q,q) = c\alpha^2 + \langle x-\alpha d, A(x-\alpha d)\rangle.
+\end{equation}
+Hence $d=\sum_{j\ge 0} B^j v$, $0<x_i\le\theta d_i$, $m_j=v^T B^j v\le 2^{-j}m_0$, and $\sum_{j=0}^\infty m_j=\kappa$, proving \eqref{eq:series}. Moreover,
+\[
+ n(s) = \min_{y\in\ell^2} \big\{ c + \langle y-d, A(y-d)\rangle + s^{-1}\|y\|^2 \big\},
+\]
+whose minimizer is $y=x$. Restricting to the first $N$ coordinates and testing with the projection of $x$ increases the minimum by at most $(1+s^{-1})\sum_{i>N}x_i^2\le \theta\sum_{i>N}d_i^2\le \theta/(\pi^2 h_0^2 N)$ by \eqref{eq:zeros}, while dropping powers $j>L$ adds at most $\theta\kappa(\theta/2)^{L+1}$ since $0\le B_N\le I/2$, proving \eqref{eq:err}.
+
+To derive \eqref{eq:rootfree}, evaluate the radial Neumann expansion of $I_0(ur)$ from Section~\ref{sec:energy} at $r=1$; separating the constant term and using $I_0(u)-2I_1(u)/u=I_2(u)$ gives $S(X)=\sum_{i\ge 1}(a_i^2+X)^{-1}$. Inserting this into \eqref{eq:SZK} and applying Tonelli yields
+\[
+ Z(X) = \sum_{i=1}^\infty \frac{X}{a_i(a_i^2+X)}, \qquad
+ K(X,Y) = \sum_{i=1}^\infty \frac{a_i}{(a_i^2+X)(a_i^2+Y)}.
+\]
+Thus $K(u^2,w^2)$ is the inner product of the columns $(\sqrt{a_i}/(a_i^2+u^2))_i$ and $(\sqrt{a_i}/(a_i^2+w^2))_i$ from \eqref{eq:vB}. Expanding \eqref{eq:mj} and applying Tonelli gives \eqref{eq:rootfree}.
+
+\section{Spectral measure, Gram switch, and absence of eigenvalues}\label{sec:spectrum}
+
+Let $\nu$ be the scalar spectral measure of $B$ at $v$, so $\int y^j\,d\nu(y)=m_j$ with $\supp\nu\subseteq[0,1/2]$ and no atoms at $0$ or $1/2$. Under $t=(1-y)^{-1}\in[1,2]$, we have $(z(\beta)-y)^{-1}=t-t^2/(t+s)$ and $\int t\,d\nu=\kappa$, so \eqref{eq:series} yields \eqref{eq:stieltjes} with $d\mu(t)=t^2\,d\nu(y)$. Any positive boundedly supported representing measure is uniquely determined by its asymptotic moments as $s\to\infty$. Moreover, $p_{dk}=\int\binom{d}{k}(2y)^k(1-2y)^{d-k}\,d\nu(y)\ge 0$, so testing $\sum_{k=0}^d t_{dk}^2 p_{dk}\delta_{t_{dk}}$ against a continuous function $f$ integrates the degree-$d$ Bernstein polynomial of $g(u)=(1-u/2)^{-2}f((1-u/2)^{-1})$ at $u=2y$, proving weak convergence in \eqref{eq:bernstein}.
+
+Introduce the bounded operator $\cL:\ell^2\to L^2(\R,d\tau)$ defined for $u=e^\tau$ by
+\[
+ (\cL x)(\tau) = b(u)\sum_{i=1}^\infty \frac{\sqrt{a_i}\,x_i}{a_i^2+u^2}.
+\]
+By \eqref{eq:vB} and $d\tau=du/u$, $\cL^*\cL=B$, while $\cL\cL^*=T$, $\cL v=F$, and $\|v\|^2=m_0$. In particular $\|T\|\le 1/2$, and intertwining through $\cL$ gives, for $z\notin[0,1/2]$,
+\begin{equation}\label{eq:intertwine}
+ \langle F, (z-T)^{-1}F\rangle = z\int_{[0,1/2]} \frac{d\nu(y)}{z-y} - m_0.
+\end{equation}
+
+\subsection*{Comparison with the free half-line operator}
+Set $T_0=[k]$ (zero unless both arguments are positive). Odd extension from $(0,\infty)$ turns $T_0$ into whole-line convolution by $k$, whose Fourier multiplier is $M(\xi)=(1+\cosh(\pi\xi))^{-1}$ (since $\phi(a)=1/\cosh a$ has $\widehat{\phi}(\xi)=\pi/\cosh(\pi\xi/2)$ and $(\phi*\phi)(a)=2a/\sinh a=2\pi^2 k(a)$). Note that $k(\tau-w)-k(\tau+w)$ vanishes whenever $\tau=0$ or $w=0$, so $R=T-T_0$ is continuous on the diagonal.
+
+Writing $a=\min(u,\ell)$ and $d=\max(u,\ell)$ ($u=e^\tau,\ell=e^w$), partial summation with $\#\{i:a_i\le t\}=t/\pi+O(1)$ gives $K(u^2,\ell^2)=\frac{\log(d/a)}{\pi(d^2-a^2)}+O(1/(ad^2))$ for $a\ge 1$, while \eqref{eq:Pbound} gives $b(u)b(\ell)=(2ad/\pi)(1+O(1/a))$, matching $k(\tau-w)$ up to $O((1+|\tau-w|)/d)$. Together with $K(u^2,\ell^2)\le C(1+\log_+ d)/(1+d^2)$ and $b(a)=O(a^{3/2})$ for $a\le 1$, we obtain
+\begin{equation}\label{eq:Rdecay}
+ |R(\tau,w)| \le C(1+|\tau|+|w|)e^{-\max(|\tau|,|w|)}, \qquad
+ |F(\tau)| \le C(1+|\tau|)^2 e^{-|\tau|}.
+\end{equation}
+Let $X_\sigma=L^2(\R,e^{2\sigma|\tau|}\,d\tau)$. For any $0<\eta<1/2$, \eqref{eq:Rdecay} shows $R:X_{-\eta}\to X_\eta$ is Hilbert--Schmidt and $|Rf(\tau)|\le C(1+|\tau|)^2 e^{-|\tau|}\|f\|_2$ for $f\in X_0$.
+
+\begin{proposition}\label{prop:noatoms}
+The operator $B$ has no eigenvalues in $(0,1/2)$.
+\end{proposition}
+
+\begin{proof}
+Suppose $Bx=\lambda x$ with real $x\ne 0$ and $0<\lambda<1/2$. Put $f=\cL x$ and $g=Rf$, so $(\lambda-T_0)f=g$. On $(-\infty,0)$ we have $f=g/\lambda$, while taking the odd extension $f_o,g_o$ from $(0,\infty)$ yields $(\lambda-M(\xi))\widehat{f}_o(\xi)=\widehat{g}_o(\xi)$. By \eqref{eq:Rdecay}, $\widehat{g}_o$ is analytic and bounded on every narrower sub-strip of $|\operatorname{Im}\xi|<1$; square integrability of $\widehat{f}_o$ forces $\widehat{g}_o$ to vanish at the two simple real roots of $\lambda-M(\xi)$, which are the only roots in $|\operatorname{Im}\xi|<1$. Writing $\widehat{f}_o=\lambda^{-1}\widehat{g}_o + M\widehat{g}_o/(\lambda(\lambda-M))$ and shifting the inverse Fourier contour of the second term to $\operatorname{Im}\xi=2/3$ yields $f(\tau)=O(e^{-2\tau/3})$ for $\tau>0$, hence $f\in X_\delta$ with $\delta=3/5$. From $x=\lambda^{-1}\cL^* f$, Cauchy--Schwarz with $b(u)\le Cu$ (and $u^{2\delta}\le u^{-2\delta}$ for $u<1$) gives
+\[
+ |x_i|^2 \le C_f a_i \int_0^\infty \frac{u^{2-2\delta}}{(a_i^2+u^2)^2}\frac{du}{u} = O(a_i^{-1-2\delta}),
+\]
+so $\sum_{i\ge 1} a_i x_i^2<\infty$ by \eqref{eq:zeros}.
+
+Now $q=\sum_{i\ge 1} q_i e_i$ with $q_i=\sqrt{a_i}\,x_i$ is a nonzero mean-zero flux in $L^2(D)$. Set $L_q=\mathcal{S}_0 q$, $K_q=\sum_i q_i e_i/a_i$, and $C_q=\sum_i q_i^2/a_i$. Both $L_q$ and $K_q$ belong to $H^1(D)$, and $Bx=\lambda x$ with \eqref{eq:quadform} gives
+\begin{equation}\label{eq:eigrel}
+ L_q = (1-\lambda)K_q + \text{const on } D, \qquad H(q,q) = (1-\lambda)C_q.
+\end{equation}
+Let $\mathcal{D}_X=X\cdot\nabla_X$ be the planar dilation operator. Dilating smooth compactly supported disk data by $q_\tau(X)=e^{-2\tau}q(e^{-\tau}X)$ scales $H(q_\tau,q_\tau)=e^{-\tau}H(q,q)$; differentiating at $\tau=0$ and extending by density in $L^2(D)$ (via $L^2$-boundedness of the Riesz transform $\nabla \mathcal{S}_0$) yields
+\begin{equation}\label{eq:dilH}
+ H(q,q) + 2\langle q, \mathcal{D}_X L_q\rangle_D = 0.
+\end{equation}
+By contrast, for the wire modes, $\langle e_i,\mathcal{D}_X e_i\rangle_D=0$ (by integration by parts and $e_i(1)=1$) and differentiating $\langle e_i,J_0(k\cdot)\rangle_D=2k J_1(k)/(k^2-a_i^2)$ at $k=a_j$ gives $\langle e_i,\mathcal{D}_X e_j\rangle_D=2a_j^2/(a_j^2-a_i^2)$ for $i\ne j$. Pairing opposite off-diagonal terms yields
+\begin{equation}\label{eq:dilC}
+ C_q + 2\langle q, \mathcal{D}_X K_q\rangle_D
+ = 2\sum_{i,j\ge 1} \frac{q_i q_j}{a_i+a_j}
+ = 2\int_0^\infty \Big|\sum_{i=1}^\infty q_i e^{-a_i t}\Big|^2\,dt > 0,
+\end{equation}
+passing from finite sums via Fatou's lemma and strict positivity at large $t$ (where the first nonzero mode dominates). Combining \eqref{eq:eigrel} with \eqref{eq:dilH} contradicts \eqref{eq:dilC} since $\lambda\ne 1$.
+\end{proof}
+
+\section{Analytic continuation and the relative Fredholm determinant}\label{sec:fred}
+
+Fix $0<\eta<1/2$ and regard continued resolvents as operators $X_\eta\to X_{-\eta}$ via the unweighted pairing. For $0<\operatorname{Re}p<1$, $z(p)=M(ip)\in\C\setminus(-\infty,1/2]$ lies outside the spectrum of $T_0$. Subtracting $z(p)^{-1}I$ from $G_0(p)=(z(p)-T_0)^{-1}$ leaves the multiplier $(1+\cos(\pi p))^2/(\cosh(\pi\xi)-\cos(\pi p))$, whose inverse Fourier transform by contour shift to $+2i$ gives $G_0(p)=z(p)^{-1}I+[S_p]$.
+
+This kernel continues holomorphically across the entire strip $-\eta<\operatorname{Re}p<1$: the apparent simple pole of $S_p$ at $p=0$ has constant residue and cancels in $S_p(\tau-w)-S_p(\tau+w)$, and on compact subsets of the strip $|[S_p](\tau,w)|\le C(1+|\tau|+|w|)e^{\eta'(|\tau|+|w|)}$ for some $\eta'<\eta$, giving analyticity in operator norm $X_\eta\to X_{-\eta}$.
+
+Set $A_p=RG_0(p)$ on $X_\eta$; it is compact and analytic on $-\eta<\operatorname{Re}p<1$. For $0<\operatorname{Re}p<1$, $I-A_p$ is injective (since $(I-A_p)q=0$ implies $G_0(p)q\in X_0$ lies in $\ker(z(p)-T)$). By analytic Fredholm theory (approximating $A_p$ locally by a finite-rank operator $L$ within $1/3$ and reducing invertibility to $\ran L$), $(I-A_p)^{-1}$ is meromorphic on the strip, continuing the resolvent via
+\[
+ G(p) = G_0(p)(I-A_p)^{-1}.
+\]
+For $\xi>0$, the points $p=\pm i\xi$ map to $y=M(\xi)\in(0,1/2)$, with approach from $\operatorname{Re}p>0$ at $+i\xi$ matching the upper spectral half-plane. Any pole of $G$ at $i\xi$ would be at most simple (by $\|f\|^2/|\operatorname{Im}z|$) and its residue would be an atom of $T$ at $y>0$, yielding an eigenvector $\cL^* u\ne 0$ of $B$ at $y$, excluded by Proposition~\ref{prop:noatoms}. Thus $G(p)$ and $(I-A_p)^{-1}=I+RG(p)$ are regular at every $p=i\xi$ ($\xi>0$) as well as every $p=\beta\in(1/2,1)$.
+
+For any $f\in X_\eta$, Poisson-kernel approximation therefore proves that the spectral measure $\nu_f$ of $T$ is purely absolutely continuous on $(0,1/2)$ with real-analytic density
+\begin{equation}\label{eq:density_gen}
+ j_y(f,f) = -\pi^{-1}\operatorname{Im}\langle f, G(i\xi)f\rangle, \qquad y=M(\xi),\ \xi>0.
+\end{equation}
+
+\subsection*{Evaluation via the Fredholm determinants}
+Direct kernel composition gives $A_p=RG_0(p)$, while $h_p$ represents the linear functional $\ell_p(q)=\langle F,G_0(p)q\rangle$ (with real $F$). Conjugating each kernel $Q\in\{A_p,A_p+F\otimes h_p\}$ by $e^{\eta(|\tau|-|w|)}$ leaves every determinant integrand in \eqref{eq:fred} unchanged and bounds the conjugated kernel by $C_p e^{-\delta(|\tau|+|w|)}$ ($\delta>0$) at every $p=\beta\in(1/2,1)$ and $p=i\xi$ ($\xi>0$), because $[S_p]$ is bounded there and \eqref{eq:Rdecay} controls $R$ and $F$. Hadamard's inequality bounds the $j$-th term of $\cD(\lambda Q)$ by $j^{j/2}(|\lambda|C_p/\delta)^j/j!$, proving entire absolute convergence.
+
+Writing $d(Q)=\int_\R Q(\tau,\tau)\,d\tau$ (with continuous diagonal kernels) and approximating the conjugated kernel $Q$ in Hilbert--Schmidt norm by finite-rank operators $P$, expanding permutations into disjoint cycles gives, for small $|\lambda|$,
+\[
+ \log\big(e^{\lambda d(Q)}\cD(\lambda Q)\big) = -\sum_{j=2}^\infty \frac{\lambda^j}{j}\tr(Q^j) = \lim_P \log\big(e^{\lambda\tr P}\det(I-\lambda P)\big),
+\]
+and the normal-family bound $|e^{\lambda\tr P}\det(I-\lambda P)|\le \exp(|\lambda|^2\|P\|_{\mathrm{HS}}^2/2)$ extends $e^{\lambda d(Q)}\cD(\lambda Q)=\lim_P e^{\lambda\tr P}\det(I-\lambda P)$ to all $\lambda\in\C$. When $I-Q$ is invertible, taking $I-P'=(I-P)^{-1}$ shows $\cD(Q)\ne 0$. Adding the rank-one perturbation $F\otimes h_p$ cancels the factors $e^{\int F h_p}$ in the finite determinant identity, yielding after undoing the conjugation
+\[
+ \Phi(p) = \frac{\cD(A_p + F\otimes h_p)}{\cD(A_p)} = 1 - \ell_p\big((I-A_p)^{-1}F\big) = 1 - \langle F, G(p)F\rangle.
+\]
+Substituting $p=\beta$ into \eqref{eq:intertwine} and \eqref{eq:field} gives \eqref{eq:fred_n} (since $z(\beta)^{-1}=\theta$).
+
+By \eqref{eq:intertwine}, the scalar spectral measure of $T$ at $F$ is $y\,d\nu(y)$. By \eqref{eq:density_gen}, its density on $(0,1/2)$ is $\pi^{-1}\operatorname{Im}\Phi(i\xi)$ at $y=M(\xi)$. Since $B>0$ and $v\ne 0$, this real-analytic density has positive mass and hence cannot vanish on any open subinterval, proving $\supp\nu=[0,1/2]$ and $\supp\mu=[1,2]$. Because $\nu$ has no endpoint atoms, $\mu$ is purely absolutely continuous; dividing by $y=1-1/t$, noting that $dy/dt=t^{-2}$ cancels the $t^2$ factor in $d\mu(t)=t^2\,d\nu(y)$, and solving $M(\xi)=1-1/t$ for $\xi=\pi^{-1}\operatorname{arcosh}(1/(t-1))$ establishes \eqref{eq:rho_fred}. Finally, for fixed $u=2(1-1/t)$ and $k=\lfloor du\rfloor$, $2(d+1)p_{dk}$ equals the beta-kernel average of $\rho((1-r/2)^{-1})$ against $(d+1)\binom{d}{k}r^k(1-r)^{d-k}\,dr$ on $(0,1)$, which concentrates at $r=u$ as $d\to\infty$, proving the density limit in \eqref{eq:bernstein}.
+
+\section*{Verification scope}
+The PDE transmission analysis, Bessel-zero asymptotics, dilation no-eigenvalue proof, analytic continuation, and Fredholm-determinant identities in Sections~\ref{sec:intro}--\ref{sec:fred} are proved analytically in full in the text. In addition, the abstract Hilbert-space energy framework, convergent geometric series recovery, rational truncation bounds, Bernstein weak convergence, and Stieltjes uniqueness are formally verified in unmodified stock Lean~4.33.1 (\texttt{MaxwellEnergy.lean}, certifying five declarations in namespace \texttt{Maxwell}: \texttt{exists\_unique\_field}, \texttt{convergent\_formula}, \texttt{rational\_increment}, \texttt{tendsto\_bernsteinEstimate}, and \texttt{measure\_eq\_of\_stieltjes}, replayed with \texttt{leanchecker} using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), and independent numerical checks confirm the series and determinant formulas to 50 digits.
+
+\section*{Acknowledgements and Use of Automated Tools}
+The author directed the investigation, formalization, and verification and takes full responsibility for the mathematical content. Large language models and automated reasoning tools were used to assist with proof search, computational verification, drafting, and Lean~4 formalization. The formal statements listed above were independently checked with the unmodified Lean~4.33.1 kernel using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{Daniell}
+P.~J. Daniell,
+\emph{The coefficient of end-correction},
+Phil.\ Mag.\ \textbf{30} (1915), 137--146 and 248--256.
+
+\bibitem{FOQ1}
+F.~Alderliefste (coord.),
+\href{https://hexagonmath.org/pdf/2612.07480}{\emph{Forgotten open questions}},
+Hexagon 2612.07480v2 (2026), Question~11, pp.~23--24.
+
+\bibitem{LS}
+H.~Levine and J.~Schwinger,
+\emph{On the radiation of sound from an unflanged circular pipe},
+Phys.\ Rev.\ \textbf{73} (1948), 383--406.
+
+\bibitem{Maxwell}
+J.~C. Maxwell,
+\emph{A Treatise on Electricity and Magnetism}, vol.~I,
+Clarendon Press, Oxford, 1873, articles 306--309, pp.~353--359.
+
+\bibitem{Rayleigh}
+J.~W. Strutt (Lord Rayleigh),
+\emph{The Theory of Sound}, vol.~II,
+Macmillan, London, 1878, Appendix~A.
+
+\bibitem{ZL}
+P.~Zhang and Y.~Y. Lau,
+\emph{Scaling laws for electrical contact resistance with dissimilar metals},
+J.\ Appl.\ Phys.\ \textbf{108} (2010), 044914.
+\end{thebibliography}
+\end{document}

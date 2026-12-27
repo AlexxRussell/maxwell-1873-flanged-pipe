@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "title": "Explicit formulas and spectral measure for Maxwell's flanged circular pipe",
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "publication_date": "2026-12-27",
+    "creators": [
+      {
+        "name": "Russell, Alexander J. D.",
+        "orcid": "0009-0005-1759-4460"
+      }
+    ],
+    "description": "Answering Question 11 of Forgotten Open Questions on James Clerk Maxwell's 1873 flanged circular pipe end correction n(s) for arbitrary resistivity contrast s > 0, we prove two exact analytic representations and identify the unique representing Stieltjes measure mu in n(s) = pi/4 + integral dmu(t)/(t+s): a strictly positive convergent series n(s) = 8/(3*pi) - sum (s/(1+s))^(j+1) m_j with Bessel-zero-free integral formulas and explicit error bounds, and a closed-form relative Fredholm determinant quotient Phi(p) giving both n(s) and a direct non-limiting real-analytic density rho(t) on exact support [1, 2] with no atoms or embedded eigenvalues. Core energy, series, Bernstein, and uniqueness theorems are formally verified in unmodified stock Lean 4.33.1.",
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "keywords": [
+      "James Clerk Maxwell",
+      "flanged pipe",
+      "end correction",
+      "spectral measure",
+      "Fredholm determinant",
+      "Bessel functions",
+      "Lean 4",
+      "formal verification"
+    ],
+    "language": "eng",
+    "version": "1.0.0",
+    "related_identifiers": [
+      {
+        "identifier": "https://github.com/AlexxRussell/maxwell-1873-flanged-pipe/releases/tag/v1.0.0",
+        "relation": "isSupplementedBy",
+        "scheme": "url"
+      }
+    ],
+    "notes": "Archived snapshot of release v1.0.0 from https://github.com/AlexxRussell/maxwell-1873-flanged-pipe."
+  }
+}
