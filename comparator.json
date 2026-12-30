@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Maxwell.exists_unique_field",
+    "Maxwell.convergent_formula",
+    "Maxwell.rational_increment",
+    "Maxwell.tendsto_bernsteinEstimate",
+    "Maxwell.measure_eq_of_stieltjes"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

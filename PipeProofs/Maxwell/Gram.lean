@@ -1,6 +1,10 @@
-import Maxwell.Core
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Real
+module
+
+public import PipeProofs.Maxwell.Core
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+
+@[expose] public section
 
 /-!
 The scalar Schur recurrence sums to the squared norm

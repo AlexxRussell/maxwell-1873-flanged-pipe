@@ -1,7 +1,11 @@
-import Maxwell.Cell
-import Maxwell.Box
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import PipeProofs.Maxwell.Cell
+public import PipeProofs.Maxwell.Box
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+@[expose] public section
 
 /-! A family of paths to the point at infinity. They stay entirely
 in the upper half space, so the bound will be uniform in the conductivity. -/

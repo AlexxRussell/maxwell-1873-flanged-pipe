@@ -1,0 +1,182 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: An energy series and measure recovery for Maxwell's flanged pipe
+  description: Articles 306 to 309 of Maxwell's Treatise estimate the end correction of a circular
+    wire opening into a massive electrode. This formalization treats a Hilbert-space model of
+    the junction built from explicit trial fields on two boxes, with resistivity contrast s. There
+    is exactly one weak field, and for s > 0 its squared norm is the sum of a convergent series
+    of nonnegative terms, each of which is rational when s is rational. Two further theorems concern
+    a finite measure on the unit interval and its transform ∫ 1/(1+sx). The values for s > 0 determine
+    the integral of every continuous function through an explicit Bernstein limit, and hence determine
+    the measure.
+  authors:
+    - Alexander J. D. Russell
+  responsible_maintainers:
+    - Alexander J. D. Russell
+  license: MIT
+
+classification:
+  arxiv:
+    - math.FA
+    - math.CA
+  msc2020:
+    - 78A30
+    - 46C05
+    - 44A60
+
+sources:
+  - title: Explicit formulas and spectral measure for Maxwell's flanged circular pipe
+    authors:
+      - Alexander J. D. Russell
+    id: https://doi.org/10.5281/zenodo.25678326
+    location: v1.0.0, Verification scope, the five declarations listed there
+    type: paper
+    relationship: formalizes
+    author_endorsement: participated
+    note: The Hilbert-space energy model, its series, rationality of the terms, and recovery and
+      uniqueness of a finite measure from its Stieltjes transform. The derivation of the model
+      from the differential equations of the pipe is not formalized.
+  - title: A Treatise on Electricity and Magnetism, volume I
+    authors:
+      - James Clerk Maxwell
+    id: https://archive.org/details/electricandmagne01maxwrich
+    location: Articles 306 to 309 (Clarendon Press, 1873)
+    type: book
+    relationship: background
+    note: The end correction and its two bounds.
+  - title: 'Forgotten open questions: from classical works of mathematics, the Nine Chapters to
+      Ernst Steinitz'
+    contributors:
+      - name: Floris Alderliefste
+        role: coordinator
+    id: https://hexagonmath.org/pdf/2612.07480
+    location: Version 2, Question 11, pages 23 to 24
+    type: other
+    relationship: background
+    note: The modern question on the end correction.
+
+related_formalizations:
+  - id: https://github.com/AlexxRussell/maxwell-1873-flanged-pipe/tree/f11a11a3d6f8298b6615f16ea43449068a63bc21/lean
+    relationship: builds-on
+    note: The 14 published modules. The one-file bundle MaxwellEnergy.lean repeats 11 of them
+      and is left out. The definitions used in the statements are collected in one module.
+
+status:
+  scope: The Hilbert-space energy model, its series, rationality of the terms, and recovery and
+    uniqueness of a finite measure from its Stieltjes transform. The derivation of the model from
+    the differential equations of the pipe is not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: Maxwell.exists_unique_field
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+    - declaration: Maxwell.convergent_formula
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+    - declaration: Maxwell.rational_increment
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+    - declaration: Maxwell.tendsto_bernsteinEstimate
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+    - declaration: Maxwell.measure_eq_of_stieltjes
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - OpenAI GPT-6.3-Astra
+        - Anthropic Claude Opus
+      tool_setup: Proof search, computation, drafting and Lean formalization of the original results.
+    - method: agent
+      models:
+        - Anthropic Fable
+      tool_setup: Automated review of the original arguments.
+    - method: agent
+      models:
+        - Anthropic Claude Opus 5.6
+      tool_setup: Lean 4.37.1 module migration, Mathlib compatibility, selection and wording of
+        the Challenge statements, drafting of the documentation and build checks.
+  notes: Alexander J. D. Russell directed the work and takes responsibility for the mathematics
+    and formalization. The source archive records the original verification.
+
+fidelity:
+  divergences: The library defines correction s as the sum of an elimination series and proves
+    that it equals the squared norm of the weak field. It does not prove that this number determines
+    the end correction n(s) of the paper. The geometric series with moments given by Bessel integrals,
+    the truncation bounds of the main theorem, the Fredholm determinant formula, the density and
+    the support of the spectral measure are proved only in the paper. The measure theorems apply
+    to an arbitrary finite measure on the unit interval.
+
+review:
+  status: agent-reviewed
+  notes: During the port the statements were compared with the published release and papers with
+    automated assistance. The Solution is built independently of the Challenge. No external human
+    peer review of this port is claimed.
+
+alignment:
+  statements:
+    - source: Verification scope, exists_unique_field
+      lean: Maxwell.exists_unique_field
+      module: Solution
+      status: proved
+      note: Existence and uniqueness of the field in the closed span of the trial fields.
+    - source: Verification scope, convergent_formula
+      lean: Maxwell.convergent_formula
+      module: Solution
+      status: proved
+      note: Nonnegative terms, convergence, and equality with the squared norm for s > 0.
+    - source: Verification scope, rational_increment
+      lean: Maxwell.rational_increment
+      module: Solution
+      status: proved
+      note: Every term is rational for rational s.
+    - source: Verification scope, tendsto_bernsteinEstimate
+      lean: Maxwell.tendsto_bernsteinEstimate
+      module: Solution
+      status: proved
+      note: Weak convergence of the Bernstein quadratures computed from the transform.
+    - source: Verification scope, measure_eq_of_stieltjes
+      lean: Maxwell.measure_eq_of_stieltjes
+      module: Solution
+      status: proved
+      note: Uniqueness of the representing finite measure on the unit interval.

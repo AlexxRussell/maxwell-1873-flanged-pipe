@@ -1,5 +1,9 @@
-import Maxwell.Ray
-import Mathlib.Tactic.GCongr
+module
+
+public import PipeProofs.Maxwell.Ray
+public import Mathlib.Tactic.GCongr
+
+@[expose] public section
 
 /-! Pointwise control of the pulled-back trace and its area integral. -/
 noncomputable section

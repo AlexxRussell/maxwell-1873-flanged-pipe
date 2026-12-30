@@ -1,8 +1,12 @@
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 Positive lower quadrature
@@ -24,7 +28,6 @@ theorem missing_mass {m L w : ℕ → ℝ} {κ M θ R T : ℝ}
   refine ⟨hasSum_le (fun j => mul_le_mul_of_nonneg_left (hlo j) (hθ j).1) ht hw,
     hasSum_le ?_ (hw.sub ht) ((hm.sub hL).mul_left θ)⟩
   intro j
-  dsimp
   rw [← mul_sub]
   exact mul_le_mul_of_nonneg_right (hθ j).2 (sub_nonneg.mpr (hlo j))
 
@@ -94,8 +97,5 @@ theorem grid_bounds (D : ℝ) (h : 0 < D) (xs : List ℕ) {m : ℕ → ℝ} {n U
   linarith
 
 end Grid
-
-#print axioms missing_mass
-#print axioms Grid.grid_bounds
 
 end Maxwell

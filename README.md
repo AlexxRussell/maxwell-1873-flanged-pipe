@@ -1,25 +1,37 @@
-# Explicit Formulas and Spectral Measure for Maxwell's Flanged Circular Pipe
+# An energy series and measure recovery for Maxwell's flanged pipe
 
-**Alexander J. D. Russell** · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.0.0 · Zenodo DOI: [10.5281/zenodo.25678326](https://doi.org/10.5281/zenodo.25678326)
+Alexander J. D. Russell · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · [Paper](https://doi.org/10.5281/zenodo.25678326) · [Lean 4.33.1 release](https://github.com/AlexxRussell/maxwell-1873-flanged-pipe/tree/v1.0.0)
 
-[Read the paper (PDF)](paper/maxwell.pdf) · [LaTeX source](paper/maxwell.tex) · [Lean 4.33.1 formalization](lean/) · [Citation metadata](ZENODO_METADATA.json)
+Maxwell estimated how much a massive electrode adds to the effective length of a circular wire that opens into it. This repository formalizes a Hilbert-space model of that junction and a method for recovering a measure from its transform. [Challenge.lean](Challenge.lean) contains the five statements.
 
-## Main Theorem
+## Energy series
 
-In articles 306 to 309 of *A Treatise on Electricity and Magnetism* (1873), James Clerk Maxwell enclosed the end correction $n$ of a circular conducting wire entering a massive electrode between $\pi/4$ and $8/(3\pi)$. Answering all three parts of Question 11 of *Forgotten Open Questions* for every resistivity contrast $s = \rho'/\rho > 0$ (including the single-metal flanged pipe $n(1)$):
+The coordinates $u=1/(1+r^2)$ and $t=|z|/(1+|z|)$ map the electrode and the wire to two boxes. Trial fields are weighted gradients of the polynomials $u^{a+2}(1-t^2)t^b$ on these boxes, and $s$ is the resistivity contrast.
 
-1. **Positive convergent series and root-free integrals:** Setting $\theta = s/(1+s)$ and $U = 8/(3\pi)$, we prove $n(s) = U - \sum_{j=0}^\infty \theta^{j+1} m_j$ with strictly positive moments $m_j \le 2^{-j} m_0$ summing to $\kappa = 8/(3\pi) - \pi/4$, explicit Bessel-zero-free multiple integrals for every $m_j$ in terms of $I_\nu, K_\nu$, and quantitative truncation bounds.
-2. **Closed-form relative Fredholm determinant:** We construct an explicit pair of scalar integral kernels on $\mathbb{R}$ whose Fredholm determinant quotient $\Phi(p) = \mathcal{D}(A_p + F \otimes h_p)/\mathcal{D}(A_p)$ yields $n(s) = U - \theta(m_0 + 1 - \Phi(\beta))$ with $\beta = \pi^{-1}\arccos(-1/(1+s))$ (and $n(1) = U - \frac{1}{2}(m_0 + 1 - \Phi(2/3))$).
-3. **Exact spectral measure and real-analytic density:** The unique positive representing measure $\mu$ in $n(s) = \frac{\pi}{4} + \int d\mu(t)/(t+s)$ has support **exactly** $[1, 2]$, is purely absolutely continuous with no atoms or embedded eigenvalues (proved via incompatible planar dilation identities), and has strictly positive real-analytic density $\rho(t) = \operatorname{Im}\Phi((i/\pi)\operatorname{arcosh}(1/(t-1))) / (\pi(1 - 1/t))$ on $(1, 2)$ (together with explicit Bernstein approximations).
+- `exists_unique_field` proves that exactly one field in the closed span of the trial fields has the prescribed pairings with them.
+- `convergent_formula` proves for $s>0$ that symmetric elimination produces nonnegative terms whose sum, called `correction s`, is the squared norm of that field.
+- `rational_increment` proves that each term is rational when $s$ is rational.
 
-## Formal Verification (Stock Lean 4.33.1)
+## Recovering a measure
 
-The Hilbert-space energy framework, convergent series recovery, rational truncation bounds, Bernstein weak convergence, and Stieltjes uniqueness (`Maxwell.exists_unique_field`, `Maxwell.convergent_formula`, `Maxwell.rational_increment`, `Maxwell.tendsto_bernsteinEstimate`, and `Maxwell.measure_eq_of_stieltjes`) are formally verified in unmodified stock Lean `4.33.1` across `lean/src/` (`MaxwellEnergy.lean` and 14 submodules) plus `lean/Audit.lean`, using only `propext`, `Classical.choice`, and `Quot.sound`.
+Let $\nu$ be a finite measure on $[0,1]$ and $F(s)=\int(1+sx)^{-1}\,d\nu(x)$ for $s>0$. Iterated limits of $F$ at zero give the moments of $\nu$. `tendsto_bernsteinEstimate` turns them into weighted sums that converge to $\int f\,d\nu$ for every continuous $f$. `measure_eq_of_stieltjes` concludes that $F$ determines $\nu$.
 
-## Acknowledgements and Use of Automated Tools
+## Scope
 
-The author directed the investigation, formalization, and verification and takes full responsibility for the mathematical content. Large language models and automated reasoning tools were used to assist with proof search, computational verification, drafting, and Lean 4 formalization. The formal declarations listed above were independently checked with the unmodified Lean 4.33.1 kernel using only `propext`, `Classical.choice`, and `Quot.sound`.
+The Lean library does not derive the model from the differential equations of the pipe, and it does not prove that `correction s` determines the end correction $n(s)$ of the paper. The Bessel integral formulas, the Fredholm determinant and the density and support of the spectral measure are proved in the paper only.
 
-## License
+The [Existence](PipeProofs/Maxwell/Existence.lean) module assembles the series results, and [Moments](PipeProofs/Maxwell/Moments.lean) contains the measure results. [Statement](PipeProofs/Statement.lean) holds the definitions used in the Challenge.
 
-Dual license: CC-BY-4.0 for the manuscript and explanatory prose; MIT (see [LICENSE-CODE.txt](LICENSE-CODE.txt)) for the Lean formalization.
+## Verification
+
+[Challenge.lean](Challenge.lean) states the results independently of the [proof library](PipeProofs.lean). [Solution.lean](Solution.lean) supplies the proofs and prints their axiom dependencies. Only the Challenge contains placeholders. The [comparator configuration](comparator.json) permits only `propext`, `Classical.choice` and `Quot.sound`.
+
+With Elan, Git and bubblewrap on Linux, run the following commands at the repository root. The toolchain and manifest pin Lean and Mathlib to 4.37.1.
+
+```sh
+lake exe cache get
+lake build
+lake comparator --config comparator.json
+```
+
+The [GitHub Actions workflow](.github/workflows/palomar.yml) runs Palomar's full mechanical preflight on pushes to `palomar`. [formalization.yaml](formalization.yaml) records provenance, scope, automated assistance and review. The [MIT licence](LICENSE) applies to my Lean code. The original paper retains its own licence.

@@ -1,5 +1,9 @@
-import Maxwell.TraceGraph
-import Maxwell.TraceEnergy
+module
+
+public import PipeProofs.Maxwell.TraceGraph
+public import PipeProofs.Maxwell.TraceEnergy
+
+@[expose] public section
 
 /-! Pass the estimate to finite linear combinations without applying
 point evaluation to an arbitrary L² class. -/

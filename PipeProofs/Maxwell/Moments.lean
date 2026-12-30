@@ -1,6 +1,10 @@
-import Maxwell.Core
-import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
-import Mathlib.Topology.ContinuousMap.Compact
+module
+
+public import PipeProofs.Maxwell.Core
+public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
+public import Mathlib.Topology.ContinuousMap.Compact
+
+@[expose] public section
 
 /-!
 Recovering a finite measure on the unit interval
@@ -131,19 +135,6 @@ theorem moment_sub_residual_le (k : ℕ) {s : ℝ} (hs : 0 < s) :
 
 end Transform
 
-/-- Sign-adjusted differences, with order d and starting index k. -/
-def momentDiff (m : ℕ → ℝ) : ℕ → ℕ → ℝ
-  | 0, k => m k
-  | d + 1, k => momentDiff m d k - momentDiff m d (k + 1)
-
-/-- Mass assigned to the k-th grid point at degree n. -/
-def bernsteinWeight (m : ℕ → ℝ) (n k : ℕ) : ℝ :=
-  (n.choose k : ℝ) * momentDiff m (n - k) k
-
-/-- The degree n quadrature computed from the moment sequence and grid values. -/
-def bernsteinEstimate (m : ℕ → ℝ) (f : C(unitInterval, ℝ)) (n : ℕ) : ℝ :=
-  ∑ k : Fin (n + 1), bernsteinWeight m n k * f (bernstein.z k)
-
 private lemma momentDiff_congr {m m' : ℕ → ℝ} {d k : ℕ}
     (h : ∀ j ≤ k + d, m j = m' j) : momentDiff m d k = momentDiff m' d k := by
   induction d generalizing k with
@@ -242,12 +233,12 @@ variable (hF : ∀ s : ℝ, 0 < s → F s = ∫ x : unitInterval, 1 / (1 + s * (
 include hF
 
 /-- Recover the integral of a continuous test from the positive-parameter data. -/
-theorem tendsto_bernsteinEstimate (f : C(unitInterval, ℝ)) :
+theorem Proof.tendsto_bernsteinEstimate (f : C(unitInterval, ℝ)) :
     Tendsto (bernsteinEstimate (moment F) f) atTop (𝓝 (∫ x : unitInterval, f x ∂ν)) :=
   tendsto_bernsteinEstimate_of_moments (moment_eq_integral hF) f
 
 /-- Two finite measures with the same transform on the positive half-line agree. -/
-theorem measure_eq_of_stieltjes {ν' : Measure unitInterval} [IsFiniteMeasure ν']
+theorem Proof.measure_eq_of_stieltjes {ν' : Measure unitInterval} [IsFiniteMeasure ν']
     (hF' : ∀ s : ℝ, 0 < s → F s = ∫ x : unitInterval, 1 / (1 + s * (x : ℝ)) ∂ν') :
     ν = ν' :=
   measure_eq_of_moments (moment_eq_integral hF) (moment_eq_integral hF')

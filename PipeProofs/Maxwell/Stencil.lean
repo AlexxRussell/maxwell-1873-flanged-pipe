@@ -1,6 +1,10 @@
-import Maxwell.Moments
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
+module
+
+public import PipeProofs.Maxwell.Moments
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-! Finite grids of strictly positive parameters give effective moment estimates. -/
 noncomputable section
@@ -165,12 +169,10 @@ theorem finite_moment_estimate (hF : ∀ s : ℝ, 0 < s →
     (hδ : ∀ i : ℕ, 1 ≤ i → i ≤ 1+k → |G (i*h) - F (i*h)| ≤ δ) :
     |moment F k - stencil G h k 1| ≤
       bias h k 1 * ν.real Set.univ + noiseGain h k * δ := by
-  obtain ⟨hp,he⟩ := stencil_error hF hh k 1 le_rfl
+  obtain ⟨hp,he⟩ := stencil_error hF hh k 1 Nat.one_pos
   have hd := stencil_stability hh k 1 hδ
   rw [abs_sub_comm] at hd
   refine (abs_sub_le _ (stencil F h k 1) _).trans (add_le_add ?_ hd)
   rwa [abs_of_nonneg hp]
-
-#print axioms finite_moment_estimate
 
 end Maxwell

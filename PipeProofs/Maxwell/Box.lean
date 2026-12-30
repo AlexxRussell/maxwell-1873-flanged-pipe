@@ -1,5 +1,9 @@
-import Maxwell.Core
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import PipeProofs.Maxwell.Core
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+
+@[expose] public section
 
 noncomputable section
 namespace Maxwell
@@ -10,19 +14,6 @@ open intervalIntegral
 theorem monomialInt_eq (p : ℝ) (a : ℕ) :
     monomialInt p a = ∫ u in p..1, u ^ a := by
   rw [integral_pow, one_pow, monomialInt]
-
-/-- Energy on one box before the wire sign and conductivity factor.
-The moments `q 2` and `q (-2)` use the weights `(1+t)²` and `(1-t)²`.
-The coefficient of the lower power in each `zr` vanishes at index zero. -/
-def box (p : ℝ) (a b c d : ℕ) : ℝ :=
-  let k := a + c + 2
-  let q (r : ℝ) (n : ℕ) :=
-    monomialInt 0 n + r * monomialInt 0 (n + 1) + monomialInt 0 (n + 2)
-  let z (i : ℕ) :=
-    (b : ℝ) * q (-2) (i + (b - 1)) - ((b : ℝ) + 2) * q (-2) (i + (b + 1))
-  (monomialInt p (k + 1) - monomialInt p (k + 2)) *
-      (4 * ((a : ℝ) + 2) * ((c : ℝ) + 2) * q 2 (b + d)) +
-    monomialInt p k * ((d : ℝ) * z (d - 1) - ((d : ℝ) + 2) * z (d + 1))
 
 /-- Every rational lower endpoint gives a rational entry. -/
 theorem box_rat (p : ℚ) (a b c d : ℕ) :

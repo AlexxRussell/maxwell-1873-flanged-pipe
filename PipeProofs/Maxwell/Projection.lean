@@ -1,23 +1,17 @@
-import Maxwell.Cell
-import Maxwell.Box
-import Maxwell.Gram
-import Mathlib.Tactic.FieldSimp
+module
+
+public import PipeProofs.Maxwell.Cell
+public import PipeProofs.Maxwell.Box
+public import PipeProofs.Maxwell.Gram
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 /-! Explicit energy series for the transmission problem in the weak formulation. -/
 noncomputable section
 open MeasureTheory Set
 open scoped RealInnerProductSpace
 namespace Maxwell
-
-def energy (s : ℝ) : Entry := fun i j =>
-  let a := i.unpair.1
-  let b := i.unpair.2
-  let c := j.unpair.1
-  let d := j.unpair.2
-  box 0 a b c d + s * (-1:ℝ)^(b+d) * box (1/2) a b c d
-
-/-- The correction as a series with elementary entries. -/
-def correction (s : ℝ) : ℝ := answer (energy s) mouth
 
 lemma energy_eq {s : ℝ} (hs : 0 ≤ s) (i j : ℕ) :
     energy s i j = ⟪trial s i, trial s j⟫ := by
@@ -63,8 +57,6 @@ theorem field_unique {s : ℝ} {U W : Fields} (hu : IsWeakField s U) (hw : IsWea
   have he : ⟪U-W, U-W⟫ = 0 := by rw [inner_sub_left, hu', hw', sub_zero]
   exact sub_eq_zero.mp (inner_self_eq_zero.mp he)
 
-def RationalEntry (f : ℝ) : Prop := ∃ q : ℚ, (q : ℝ) = f
-
 lemma entry_rat (s : ℚ) (i j : ℕ) : RationalEntry (energy s i j) := by
   obtain ⟨u,hu⟩ := box_rat 0 i.unpair.1 i.unpair.2 j.unpair.1 j.unpair.2
   obtain ⟨w,hw⟩ := box_rat (1/2) i.unpair.1 i.unpair.2 j.unpair.1 j.unpair.2
@@ -100,14 +92,10 @@ lemma rational_stage (s : ℚ) (k : ℕ) :
       obtain ⟨c,hc⟩ := h.2 k
       exact ⟨a - b*c/d, by push_cast; rw [ha, hb, hc, hd]; rfl⟩
 
-theorem rational_increment (s : ℚ) (k : ℕ) :
+theorem Proof.rational_increment (s : ℚ) (k : ℕ) :
     RationalEntry (increment (energy s) mouth k) := by
   obtain ⟨a,ha⟩ := (rational_stage s k).2 k
   obtain ⟨d,hd⟩ := (rational_stage s k).1 k k
   exact ⟨a^2/d, by push_cast; rw [ha, hd]; rfl⟩
 
 end Maxwell
-
-#print axioms Maxwell.correction_eq
-#print axioms Maxwell.field_unique
-#print axioms Maxwell.rational_increment
